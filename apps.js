@@ -2,6 +2,15 @@
 // path: アプリのフォルダ名 / copy: ひとことキャッチコピー（15字前後） / date: 公開日 / ask: Claudeにお願いした一言 / point: 工夫したところ
 window.APPS = [
   {
+    path: "gemma4-oshaberi",
+    title: "Gemma4とおしゃべり",
+    copy: "話してみたい、Gemma4と。",
+    date: "2026-12-23",
+    ask: "gemma431bとお話ししてみたいwebアプリ作ってほしい",
+    point: "Googleが公開しているAI「Gemma 4 31B」と日本語で話せます。返事は明朝体で、少しずつ文字が出てきます。話し方は素のまま・友だち・関西弁などから選べます。使うにはGoogle AI Studioの無料APIキーが必要で、キーと履歴は自分のブラウザの中だけに保存。話した内容はGoogleに送られます。非公式です。",
+    tags: ["AI", "おしゃべり", "AIあり"]
+  },
+  {
     path: "nvidia-zukan",
     title: "はじめてのNVIDIA図鑑",
     copy: "AIの心臓部、何で稼ぐ？",

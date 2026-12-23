@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://generativelanguage.googleapis.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Gemma4とおしゃべり</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gemma4">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#941c3d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff5f1,#1e0f14);--ink:light-dark(#2c1219,#fbe9e4);--sub:light-dark(#7a4a55,#d0a3aa);--gem:light-dark(#941c3d,#6f1430);--card:light-dark(#fff,#321a22);--line:light-dark(#ecd0ca,#54303a);--teal:light-dark(#0b7a75,#5fd6cc);--onteal:light-dark(#fff,#0b2624)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+button,textarea,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 14px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.main{background:var(--teal);color:var(--onteal);border-color:transparent;font-weight:700}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:0 16px}
+header{background:var(--gem);color:#fff;position:sticky;top:0;z-index:2}
+header .wrap{display:flex;align-items:center;gap:6px;height:56px}
+h1{font:700 clamp(13px,4vw,19px)/1.2 "Shippori Mincho",serif;margin:0;flex:1;white-space:nowrap}
+header button{background:none;border-color:#ffffff66;color:#fff;font-size:14px;padding:4px 10px}
+#hero{background:var(--gem);color:#fff;padding:6px 0 28px;position:relative;overflow:hidden}
+#hero svg{position:absolute;right:-50px;top:-20px;width:230px;opacity:.3}
+.back{position:relative;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:15px}
+.lead{position:relative;margin:8px 0 10px;max-width:15em;font:700 30px/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif}
+.sub{position:relative;margin:0;max-width:34em;font-size:15px}
+#start{padding-block:22px}
+h2{font:700 20px/1.4 "Shippori Mincho",serif;margin:0 0 10px}
+#topics{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#topics button{text-align:left}
+#log{flex:1;padding-block:20px}
+.me{margin:0 0 22px auto;width:fit-content;max-width:85%;background:var(--teal);color:var(--onteal);border-radius:18px 18px 4px 18px;padding:10px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{margin:0 0 30px}
+.text{font:500 18px/2 "Shippori Mincho","Hiragino Mincho ProN",serif;overflow-wrap:anywhere}
+.text p{margin:0 0 .8em}.text ul,.text ol{margin:0 0 .8em;padding-left:1.5em}.text h3{font-size:19px;margin:1em 0 .3em}
+.text pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font:14px/1.6 ui-monospace,monospace}
+.text code{font-family:ui-monospace,monospace;font-size:.86em}
+.wait{color:var(--sub);animation:b 1.4s infinite}@keyframes b{50%{opacity:.35}}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{font-size:14px;color:var(--sub);background:none}
+.err{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+#bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+#bar form{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:160px;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px;line-height:1.6}
+#go{height:48px}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:88dvh;padding:20px;overflow-y:auto}
+dialog::backdrop{background:#1e0f14aa}
+dialog input[type=password],select{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+dialog label{display:block;margin:14px 0 4px;font-weight:700}
+dialog label.ck{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px;margin:4px 0}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--teal)}
+dialog ol{padding-left:1.4em;margin:8px 0}
+a{color:var(--teal)}small{font-size:14px;color:var(--sub);line-height:1.6;display:block}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.talk{display:flex;gap:8px;margin-bottom:8px}.talk button:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Gemma4とおしゃべり</h1><button id="new">新しく</button><button id="hist">履歴</button><button id="set">設定</button></div></header>
+
+<section id="hero">
+<svg viewBox="0 0 200 180" aria-hidden="true"><path fill="#d9486a" d="M50 20h100l40 45-90 105L10 65z"/><path fill="#f2839a" d="M50 20 70 65H10zM150 20l40 45h-60z"/><path fill="#ffc0c5" d="M50 20h100l-20 45H70z"/><path fill="#b52c50" d="M70 65h60l-30 105z"/></svg>
+<div class="wrap"><a class="back" href="../">← アプリ一覧</a>
+<p class="lead">Gemma 4 31Bの日本語と、おしゃべりしてみる。</p>
+<p class="sub">Googleが公開しているAI「Gemma 4 31B」に、日本語で話しかけるページです。個人が作った非公式のものです。</p></div></section>
+
+<section id="start" class="wrap">
+<div id="needkey" class="err">おしゃべりには、Googleの無料のAPIキーが1つ必要です。<div class="row" style="margin-top:8px"><button class="main" id="keygo">キーを入れる</button></div></div>
+<h2>なにから話す？</h2><div id="topics"></div></section>
+
+<main id="log" class="wrap" aria-live="off"></main>
+
+<div id="bar"><form class="wrap" id="f"><textarea id="q" rows="1" placeholder="Gemmaに話しかける" aria-label="メッセージ"></textarea><button class="main" id="go">送る</button></form></div>
+
+<dialog id="dset" aria-labelledby="t1"><h2 id="t1">設定</h2>
+<label for="key">Google AI StudioのAPIキー</label>
+<input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label class="ck"><input type="checkbox" id="keep" checked>このブラウザにキーを保存する</label>
+<ol><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>を開いてログイン</li><li>「APIキーを作成」でキーをコピー</li><li>上の欄に貼って「決定」</li></ol>
+<small>キーと会話はこのブラウザの中だけに置き、送り先はGoogleのAPIだけです。無料枠で送った内容はGoogleのサービス改善に使われるので、個人情報や会社の話は書かないでください。</small>
+<label for="tone">話し方</label><select id="tone"></select>
+<label class="ck"><input type="checkbox" id="think">じっくり考えてから答える（遅くなります）</label>
+<div class="row"><button class="main" id="ok">決定</button><button id="no">閉じる</button><button id="delkey">キーを消す</button></div></dialog>
+
+<dialog id="dhist" aria-labelledby="t2"><h2 id="t2">これまでのおしゃべり</h2><div id="talks"></div><div class="row"><button id="hclose">閉じる</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), MODEL='gemma-4-31b-it', P='gemmachat.';
+const mem={};
+const load=(k,d)=>{try{const v=localStorage.getItem(P+k);return v===null?(mem[k]??d):JSON.parse(v)}catch{return mem[k]??d}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(P+k,JSON.stringify(v))}catch{}};
+const drop=k=>{delete mem[k];try{localStorage.removeItem(P+k)}catch{}};
+const TONES={
+ plain:['そのまま（Gemmaの素の話し方）',''],
+ friend:['友だちみたいに','あなたは気心の知れた友だちです。日本語のくだけた話し言葉で、短めに自然に会話してください。箇条書きや見出しは使わないでください。'],
+ kansai:['関西弁で','自然な関西弁で、親しみやすく短めに会話してください。箇条書きや見出しは使わないでください。'],
+ calm:['しずかに、ていねいに','落ち着いたていねいな日本語で、ゆっくり語りかけるように会話してください。箇条書きや見出しは使わないでください。'],
+ book:['小説の語り手ふうに','情景の浮かぶ、美しい日本語の書き言葉で答えてください。箇条書きや見出しは使わないでください。']};
+const TOPICS=['はじめまして。まずは自己紹介してくれる？','今日ちょっと疲れたから、ねぎらってほしい','冬の朝の空気を、3行で書いてみて','眠る前に聞きたい、短いお話をひとつ','「なつかしい」と「恋しい」って、どう違う？','雪の日の駅を舞台に、小説の書き出しだけ書いて'];
+let key=load('key',''), talks=load('talks',[]), cur=null, ctl=null;
+$('tone').innerHTML=Object.entries(TONES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+TOPICS.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>send(t);$('topics').append(b)});
+
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function md(src){
+ return src.split(/(```[\s\S]*?(?:```|$))/).map(b=>{
+  if(b.startsWith('```'))return '<pre>'+esc(b.replace(/^```[^\n]*\n?/,'').replace(/```$/,''))+'</pre>';
+  let out='',list='',para=[];
+  const fp=()=>{if(para.length)out+='<p>'+para.join('<br>')+'</p>';para=[]}, fl=()=>{if(list)out+=`</${list}>`;list=''};
+  for(const l of b.split('\n')){
+   let m;
+   if(m=l.match(/^\s*(?:([-*・])|(\d+)[.)])\s+(.+)/)){fp();const t=m[1]?'ul':'ol';if(list!==t){fl();out+=t==='ol'?`<ol start="${m[2]}">`:'<ul>';list=t}out+='<li>'+inl(m[3])+'</li>'}
+   else if(m=l.match(/^#{1,6}\s+(.+)/)){fp();fl();out+='<h3>'+inl(m[1])+'</h3>'}
+   else if(!l.trim()){fp()}
+   else{fl();para.push(inl(l))}
+  }
+  fp();fl();return out}).join('')}
+
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);return b};
+function draw(){
+ const has=!!cur?.m.length;
+ $('hero').hidden=$('start').hidden=has;$('needkey').hidden=!!key;$('log').hidden=!has;$('log').innerHTML='';
+ if(!has)return;
+ cur.m.forEach((x,i)=>{
+  if(x.r==='user'){const d=document.createElement('div');d.className='me';d.textContent=x.t;$('log').append(d);return}
+  const d=box();d.firstChild.innerHTML=md(x.t);
+  const a=document.createElement('div');a.className='acts';
+  a.append(btn('コピー',async b=>{try{await navigator.clipboard.writeText(x.t);b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}}));
+  if(i===cur.m.length-1&&!ctl)a.append(btn('言いなおしてもらう',()=>{cur.m.pop();ask()}));
+  d.append(a)});
+ if(cur.m.at(-1).r==='user'&&!ctl)fail(cur.err||'返事がまだ届いていません。')}
+function box(){const d=document.createElement('div');d.className='ai';const t=document.createElement('div');t.className='text';d.append(t);$('log').append(d);return d}
+function fail(msg){const d=document.createElement('div');d.className='err';d.textContent=msg;const r=document.createElement('div');r.className='row';r.append(btn('もう一度送る',ask),btn('設定を見る',openSet));d.append(r);$('log').append(d)}
+const bottom=()=>scrollTo(0,document.documentElement.scrollHeight);
+const keepTalks=()=>{talks=[cur,...talks.filter(t=>t.id!==cur.id)].slice(0,30);save('talks',talks)};
+
+function send(t){
+ t=t.trim();if(!t||ctl)return;
+ if(!key){$('q').value=t;grow();openSet();return}
+ cur??={id:Date.now(),m:[]};
+ cur.m.push({r:'user',t});$('q').value='';grow();ask()}
+
+const why=(s,b)=>/API_KEY_INVALID|API key not valid/i.test(b)?'APIキーが正しくないようです。設定で貼りなおしてください。'
+ :s===401||s===403?'このキーではGemmaを使えませんでした。Google AI Studioでキーの状態を確認してください。'
+ :s===429?'無料枠の上限に当たりました。少し待ってから、もう一度送ってください。'
+ :s===404?'Gemma 4 31Bが見つかりませんでした。Google側で提供が変わった可能性があります。'
+ :s>=500?'Google側が混みあっています。少し待ってから、もう一度送ってください。':`うまく届きませんでした（エラー${s}）。`;
+
+async function ask(){
+ if(ctl||!cur)return;
+ if(!key){openSet();return}
+ const talk=cur, my=ctl=new AbortController();
+ delete talk.err;$('go').textContent='止める';draw();
+ const el=box().firstChild;el.innerHTML='<span class="wait">考えています…</span>';bottom();
+ let out='',err='';
+ try{
+  let h=talk.m.slice(-40);while(h[0].r!=='user')h=h.slice(1);
+  const sys=TONES[load('tone','plain')]?.[1];
+  const body={contents:h.map(x=>({role:x.r,parts:[{text:x.t}]})),generationConfig:{thinkingConfig:{thinkingLevel:load('think',false)?'high':'minimal'}}};
+  if(sys)body.systemInstruction={parts:[{text:sys}]};
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:my.signal});
+  if(!r.ok)throw{msg:why(r.status,await r.text())};
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  const line=l=>{
+   if(!l.startsWith('data:'))return;
+   const j=JSON.parse(l.slice(5));
+   if(j.error)throw{msg:why(j.error.code,JSON.stringify(j.error))};
+   for(const p of j.candidates?.[0]?.content?.parts||[])if(p.text&&!p.thought)out+=p.text};
+  for(;;){
+   const{done,value}=await rd.read();
+   buf+=done?dec.decode()+'\n':dec.decode(value,{stream:true});
+   const ls=buf.split('\n');buf=ls.pop();ls.forEach(l=>line(l.trim()));
+   if(out&&cur===talk){const near=innerHeight+scrollY>document.documentElement.scrollHeight-140;el.innerHTML=md(out);if(near)bottom()}
+   if(done)break}
+  if(!out.trim())err='返事が空でした。もう一度送ってみてください。';
+ }catch(e){err=e.name==='AbortError'?'途中で止めました。':e.msg||'通信できませんでした。電波の状態と、SafariなどのブラウザでURLを直接開いているかを確認して、もう一度送ってください。'}
+ if(ctl===my)ctl=null;
+ $('go').textContent='送る';
+ if(out.trim())talk.m.push({r:'model',t:out.trim()+(err&&err!=='途中で止めました。'?'\n\n（通信が途中で切れました）':'')});else talk.err=err;
+ if(talk.gone)return;
+ if(cur===talk){keepTalks();const y=scrollY;draw();scrollTo(0,y);if(!out.trim())bottom()}
+}
+
+const grow=()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight+2,160)+'px'};
+$('q').oninput=grow;
+$('q').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();send($('q').value)}};
+$('f').onsubmit=e=>{e.preventDefault();ctl?ctl.abort():send($('q').value)};
+const halt=()=>{if(ctl){if(cur.m.length)keepTalks();ctl.abort()}};
+$('new').onclick=()=>{halt();cur=null;draw();scrollTo(0,0)};
+
+function openSet(){$('key').value=key;$('tone').value=load('tone','plain');$('think').checked=load('think',false);$('dset').showModal()}
+$('set').onclick=$('keygo').onclick=openSet;
+$('no').onclick=()=>$('dset').close();
+$('ok').onclick=()=>{key=$('key').value.trim();if(key&&$('keep').checked)save('key',key);else drop('key');save('tone',$('tone').value);save('think',$('think').checked);$('dset').close();$('needkey').hidden=!!key};
+$('delkey').onclick=()=>{key='';drop('key');$('key').value='';$('needkey').hidden=false};
+
+function listTalks(){
+ const w=$('talks');w.innerHTML='';
+ if(!talks.length)w.textContent='まだありません。話した内容がここに残ります（新しい30件まで）。';
+ talks.forEach(t=>{const r=document.createElement('div');r.className='talk';
+  r.append(btn(t.m[0].t.slice(0,40),()=>{halt();cur=t;$('dhist').close();draw();bottom()}),
+   btn('消す',b=>{if(b.dataset.s){t.gone=true;talks=talks.filter(x=>x.id!==t.id);save('talks',talks);if(cur?.id===t.id){ctl?.abort();cur=null;draw()}listTalks()}else{b.dataset.s=1;b.textContent='本当に消す'}}));w.append(r)})}
+$('hist').onclick=()=>{listTalks();$('dhist').showModal()};
+$('hclose').onclick=()=>$('dhist').close();
+draw();
+}
+</script>
+</body>
+</html>
