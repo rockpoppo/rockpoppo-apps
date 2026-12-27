@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ならべて字幕</title>
-<meta name="description" content="動画を流しながら、いま話している英文と日本語文を下に同時に出す英語学習アプリ。">
+<meta name="description" content="ひらいて再生するだけで、英語字幕と日本語字幕が同時に流れる英語学習アプリ。">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ならべて字幕"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#b3122b">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,7 +22,7 @@ input,textarea{font:inherit;width:100%;border:1.5px solid #e3c9cd;border-radius:
 #watch{height:100dvh;display:flex;flex-direction:column;background:#1c0b0f;color:#fff;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .bar{display:flex;align-items:center;gap:6px;padding:4px 10px}.bar h2{font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #watch button{background:#3b1920;border-color:#3b1920;color:#fff;padding:6px 13px;font-size:14px}#watch button[aria-pressed=true],#watch .red{background:#d92845;border-color:#d92845}
-#vid{width:min(100%,calc(46dvh*16/9));aspect-ratio:16/9;margin:0 auto;background:#000;flex:none}#vid iframe{width:100%;height:100%;border:0;display:block}
+#vid,#vid2{width:min(100%,calc(46dvh*16/9));aspect-ratio:16/9;margin:0 auto;background:#000;flex:none}.two #vid,.two #vid2{width:min(100%,calc((100dvh - 200px)/2*16/9))}#vid2{border-top:3px solid #1c0b0f}#vid iframe,#vid2 iframe{width:100%;height:100%;border:0;display:block}
 #cap{flex:1;overflow-y:auto;padding:16px 18px;width:100%;max-width:860px;margin:auto}
 #en{font-size:clamp(21px,5.8vw,30px);line-height:1.42;font-weight:700;overflow-wrap:anywhere}#ja{font-size:clamp(17px,4.6vw,23px);line-height:1.6;color:#ffc9cf;margin-top:10px}
 #nx{margin-top:20px;color:#b08d92;font-size:14px;line-height:1.5}.long #en{font-size:19px}.long #ja{font-size:16px}
@@ -33,20 +33,20 @@ input,textarea{font:inherit;width:100%;border:1.5px solid #e3c9cd;border-radius:
 /* 貼る */
 #paste{max-width:760px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 40px}#paste .bar{padding:0;margin-bottom:12px}#paste h3{margin:18px 0 8px;font-size:18px}#paste textarea{margin-top:8px}
 </style></head><body>
-<main id="home"><div class="top"><div class="w"><a href="../">← アプリ一覧</a><h1>ならべて字幕</h1><p>動画の下に、いま話している英語と日本語を。</p></div></div>
+<main id="home"><div class="top"><div class="w"><a href="../">← アプリ一覧</a><h1>ならべて字幕</h1><p>ひらいて再生するだけ。英語と日本語の字幕が同時に流れます。</p></div></div>
 <div class="w"><h2>短くて始めやすい</h2><div id="l1"></div><h2>みんなが見ているトーク</h2><p class="sub">TED.comでの再生が多い順（2026年12月調べ）</p><div id="l2"></div>
 <h2>ほかの動画を足す</h2><div id="l3"></div><form id="add"><input id="a-t" placeholder="タイトル" aria-label="タイトル" required><input id="a-u" placeholder="YouTubeのURL" aria-label="YouTubeのURL" required><button class="red">足す</button><p class="sub" id="a-m" role="status"></p></form>
 <footer class="sub">TED・YouTubeとは関係のない、個人が作った非公式アプリです。動画はYouTubeの公式プレーヤーで再生しています。貼った字幕はこのブラウザの中だけに保存され、どこにも送られません。</footer></div></main>
 
-<main id="watch" hidden><div class="bar"><button id="back">もどる</button><h2 id="ttl"></h2><button id="b-paste">字幕を貼る</button></div>
-<div id="vid"></div>
+<main id="watch" hidden><div class="bar"><button id="back">もどる</button><h2 id="ttl"></h2><button id="b-paste">文で見る</button></div>
+<div id="vid"></div><div id="vid2" hidden></div>
 <div id="fit" hidden><span>いま聞こえた文を押すと、そこに合います</span><button data-n="-.5" aria-label="字幕を0.5秒早く">早く</button><button data-n=".5" aria-label="字幕を0.5秒遅く">遅く</button><button id="fit-x">完了</button></div>
 <div id="cap"><div id="now"><p id="en" lang="en"></p><p id="ja"></p><p id="nx" lang="en"></p></div><div id="all" hidden></div>
-<div id="guide" class="guide" hidden><p><b>字幕を貼ると、ここに英語と日本語がならんで流れます。</b></p><p>最初の1回だけ。次からはそのまま見られます。</p><div class="r"><button class="red" id="g-paste">字幕を貼る</button></div><p style="margin-top:18px">貼る前でも、動画の中に字幕を1つ出せます。</p><div class="r"><button data-cc="en">英語を出す</button><button data-cc="ja">日本語を出す</button></div></div></div>
+<div id="guide" class="guide" hidden><p id="g-m" style="font-size:14px;color:#ffc9cf;margin:0" role="status"></p></div></div>
 <div class="ctl" id="ctl"><button id="c-prev">前の文</button><button id="c-play" class="red">再生</button><button id="c-next">次の文</button><button id="c-loop" aria-pressed="false">くり返す</button><button id="c-rate">1倍</button><button id="c-ja" aria-pressed="false">訳をかくす</button><button id="c-all" aria-pressed="false">全文</button><button id="c-fit" aria-pressed="false">ずれを直す</button></div></main>
 
 <main id="paste" hidden><div class="bar"><button id="p-x">もどる</button><h2 id="p-t"></h2><button class="red" id="p-go">ならべる</button></div><p id="p-m" role="status" style="color:#b3122b;font-weight:700"></p>
-<p id="p-how">TEDのページで「Read transcript」をひらき、時刻（00:04など）もいっしょに全部コピーして貼ります。</p>
+<p style="margin-bottom:8px">貼らなくても見られます。1文ずつ大きな文字で読んだり、くり返したりしたいときだけ使ってください。</p><p id="p-how">TEDのページで「Read transcript」をひらき、時刻（00:04など）もいっしょに全部コピーして貼ります。</p>
 <h3>1. 英語</h3><a class="btn" id="p-le" target="_blank" rel="noopener">英語のページをひらく</a><textarea id="p-en" rows="6" aria-label="英語の字幕" placeholder="ここに英語を貼る"></textarea>
 <h3>2. 日本語</h3><a class="btn" id="p-lj" target="_blank" rel="noopener">日本語のページをひらく</a><textarea id="p-ja" rows="6" aria-label="日本語の字幕" placeholder="ここに日本語を貼る"></textarea></main>
 <script>
@@ -74,7 +74,7 @@ let cur=null,L=[],off=0,yt=null,ok=false,idx=-1,loop=false,rate=1,fit=false,full
 const row=t=>`<button class="it" data-v="${esc(t[0])}"><span><b>${esc(t[1])}</b><small lang="en">${esc(t[2])}</small><small>${esc(t[3])}${t[4]?`・約${t[4]}分`:''}</small></span><i>${get('s-'+t[0])?'字幕あり':''}</i></button>`;
 const mine=()=>get('mine',[]).map(m=>[m.v,m.t,'','','','']),find=v=>[...A,...B,...mine()].find(t=>t[0]===v);
 function home(){$('l1').innerHTML=A.map(row).join('');$('l2').innerHTML=B.map(row).join('');$('l3').innerHTML=mine().map(row).join('')}
-function show(n){for(const x of['home','watch','paste'])$(x).hidden=x!==n;if(n!=='watch')yt?.pauseVideo?.()}
+function show(n){for(const x of['home','watch','paste'])$(x).hidden=x!==n;if(n!=='watch'&&ok)yt.pauseVideo()}
 
 /* 字幕を読みとって、文ごとに分ける */
 const sec=s=>s.replace(',','.').split(':').reduce((a,b)=>a*60+parseFloat(b),0);
@@ -95,15 +95,27 @@ e.forEach((x,k)=>{out.push({t:g.s+(end-g.s)*cum[k],e:x,j:slot[k]||slot.slice(0,k
 
 /* 動画 */
 let api;const loadApi=()=>api??=new Promise((r,x)=>{window.onYouTubeIframeAPIReady=r;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;x()};document.head.append(s)});
-async function player(cc,at){ok=false;yt?.destroy?.();yt=null;$('vid').innerHTML='<div id="yt"></div>';const v=cur[0];
+// 字幕を貼っていないときは、同じ動画を2つ並べる。上＝英語字幕（音あり）、下＝日本語字幕（音なし）
+let y2=null,ok2=false,two=false,lastFix=0,seen={};
+const MSG='音は上の動画から出ます。止まっているときは、上の動画を直接押してください。';
+function vars(cc,mute){const pv={playsinline:1,rel:0};if(cc)Object.assign(pv,{cc_load_policy:1,cc_lang_pref:cc,hl:cc});if(mute)Object.assign(pv,{mute:1,controls:0,disablekb:1,fs:0});if(location.protocol==='https:')pv.origin=location.origin;return pv}
+function cap(p,l){try{const t=p.getOption('captions','tracklist')||[];if(t.length){const k=t.find(x=>x.languageCode===l)||t.find(x=>String(x.languageCode).startsWith(l));if(k){p.setOption('captions','track',{languageCode:k.languageCode});p.setOption('captions','fontSize',1);seen[l]=true}else $('g-m').textContent=(l==='ja'?'日本語':'英語')+'の字幕が、この動画のYouTube側に見つかりませんでした。'}}catch{}}
+const kill=()=>{try{yt?.destroy?.()}catch{}try{y2?.destroy?.()}catch{}yt=y2=null;ok=ok2=false;$('vid').innerHTML=$('vid2').innerHTML=''};
+async function player(){kill();seen={};const v=cur[0];two=!get('s-'+v);$('watch').classList.toggle('two',two);$('vid2').hidden=!two||hide;$('g-m').textContent=MSG;
 try{await loadApi()}catch{$('vid').innerHTML='<p style="padding:20px">動画を読みこめませんでした。電波を確かめて、もう一度ひらいてください。</p>';return}
-if(cur?.[0]!==v)return;const pv={playsinline:1,rel:0,start:Math.floor(at||0)};if(cc)Object.assign(pv,{cc_load_policy:1,cc_lang_pref:cc,hl:cc});if(location.protocol==='https:')pv.origin=location.origin;
-yt=new YT.Player('yt',{videoId:v,width:'100%',height:'100%',playerVars:pv,events:{onReady:()=>{ok=true;yt.setPlaybackRate(rate);build()},onStateChange:e=>$('c-play').textContent=e.data===1||e.data===3?'とめる':'再生',onError:()=>{$('ttl').textContent='この動画はここでは再生できません'}}})}
+if(cur?.[0]!==v)return;$('vid').innerHTML='<div id="yt"></div>';
+yt=new YT.Player('yt',{videoId:v,width:'100%',height:'100%',playerVars:vars(two?'en':''),events:{onReady:()=>{ok=true;yt.setPlaybackRate(rate);build()},onApiChange:()=>two&&cap(yt,'en'),
+onStateChange:e=>{$('c-play').textContent=e.data===1||e.data===3?'とめる':'再生';if(two)sync(true)},onError:()=>{$('ttl').textContent='この動画はここでは再生できません'}}});
+if(two){$('vid2').innerHTML='<div id="yt2"></div>';y2=new YT.Player('yt2',{videoId:v,width:'100%',height:'100%',playerVars:vars('ja',true),events:{onReady:()=>{ok2=true;y2.mute();y2.setPlaybackRate(rate);sync(true)},onApiChange:()=>cap(y2,'ja')}})}}
+// 下の動画を、上の動画の時刻に合わせつづける
+function sync(now){if(!two||!ok||!ok2||hide)return;const a=yt.getPlayerState(),b=y2.getPlayerState();if(a===1){if(b!==1&&b!==3)y2.playVideo()}else if(b===1)y2.pauseVideo();
+const d=y2.getCurrentTime()-yt.getCurrentTime();if((a===1||a===2)&&Math.abs(d)>.4&&(now||Date.now()-lastFix>2500)){lastFix=Date.now();y2.seekTo(yt.getCurrentTime()+(a===1?.15:0),true)}}
+setInterval(()=>sync(),400);
 function open_(v){cur=find(v);if(!cur)return location.hash='';off=get('o-'+v,0);loop=fit=full=false;idx=-1;$('ttl').textContent=cur[1];$('c-play').textContent='再生';show('watch');build();player()}
-function build(){const s=get('s-'+cur[0]);L=s?lines(s.en,s.ja,ok&&yt.getDuration()||(cur[4]||10)*60):[];idx=-1;$('b-paste').textContent=s?'貼りなおす':'字幕を貼る';
+function build(){const s=get('s-'+cur[0]);L=s?lines(s.en,s.ja,ok&&yt.getDuration()||(cur[4]||10)*60):[];idx=-1;$('b-paste').textContent=s?'貼りなおす':'文で見る';
 $('all').innerHTML=L.map((o,i)=>`<p data-i="${i}" lang="en">${esc(o.e)}<span lang="ja">${esc(o.j)}</span></p>`).join('');ui();tick()}
 function ui(){const h=L.length>0;$('guide').hidden=h;$('now').hidden=!h||full||fit;$('all').hidden=!h||!(full||fit);$('fit').hidden=!fit;$('ja').className=hide?'off':'';
-for(const x of['prev','next','loop','ja','all','fit'])$('c-'+x).disabled=!h,$('c-'+x).style.opacity=h?1:.4;
+for(const x of['loop','all','fit'])$('c-'+x).hidden=!h;$('c-prev').textContent=h?'前の文':'5秒もどる';$('c-next').textContent=h?'次の文':'5秒すすむ';$('c-ja').textContent=h?'訳をかくす':'下をかくす';
 $('c-loop').setAttribute('aria-pressed',loop);$('c-ja').setAttribute('aria-pressed',hide);$('c-all').setAttribute('aria-pressed',full);$('c-fit').setAttribute('aria-pressed',fit)}
 const pos=()=>ok&&yt.getCurrentTime?yt.getCurrentTime()-off:0;
 function at(t){let i=-1;while(i+1<L.length&&L[i+1].t<=t+.05)i++;return i}
@@ -112,26 +124,27 @@ $('all').querySelector('.on')?.classList.remove('on');const p=$('all').children[
 function tick(){if(!L.length||$('watch').hidden)return;const t=pos();if(loop&&idx>=0&&L[idx+1]&&t>=L[idx+1].t-.05&&t<L[idx+1].t+2){yt.seekTo(Math.max(0,L[idx].t+off),true);return}const i=at(t);if(i!==idx)draw(i)}
 setInterval(tick,150);
 function go(i){i=Math.max(0,Math.min(L.length-1,i));if(!ok)return;yt.seekTo(Math.max(0,L[i].t+off+.06),true);yt.playVideo();draw(i)}
-$('c-prev').onclick=()=>go(idx-(pos()-(L[idx]?.t||0)>2?0:1));$('c-next').onclick=()=>go(idx+1);$('c-play').onclick=()=>{if(ok)[1,3].includes(yt.getPlayerState())?yt.pauseVideo():yt.playVideo()};
-$('c-loop').onclick=()=>{loop=!loop;ui()};$('c-ja').onclick=()=>{hide=!hide;put('hide',hide);ui()};$('ja').onclick=()=>$('ja').classList.toggle('off',false);
+const hop=n=>{if(ok){yt.seekTo(Math.max(0,yt.getCurrentTime()+n),true);setTimeout(()=>sync(true),150)}};
+$('c-prev').onclick=()=>two?hop(-5):go(idx-(pos()-(L[idx]?.t||0)>2?0:1));$('c-next').onclick=()=>two?hop(5):go(idx+1);$('c-play').onclick=()=>{if(ok)[1,3].includes(yt.getPlayerState())?yt.pauseVideo():yt.playVideo()};
+$('c-loop').onclick=()=>{loop=!loop;ui()};$('c-ja').onclick=()=>{hide=!hide;put('hide',hide);$('vid2').hidden=!two||hide;if(two&&ok2)hide?y2.pauseVideo():sync(true);ui()};$('ja').onclick=()=>$('ja').classList.toggle('off',false);
 $('c-all').onclick=()=>{full=!full;fit=false;ui();draw(idx)};$('c-fit').onclick=()=>{fit=!fit;ui();draw(idx)};$('fit-x').onclick=()=>{fit=false;ui();draw(idx)};
-$('c-rate').onclick=()=>{const r=[1,.75,.5,1.25,1.5];rate=r[(r.indexOf(rate)+1)%r.length];if(ok)yt.setPlaybackRate(rate);$('c-rate').textContent=rate+'倍'};
+$('c-rate').onclick=()=>{const r=[1,.75,.5,1.25,1.5];rate=r[(r.indexOf(rate)+1)%r.length];if(ok)yt.setPlaybackRate(rate);if(ok2)y2.setPlaybackRate(rate);$('c-rate').textContent=rate+'倍'};
 const setOff=o=>{off=Math.round(o*10)/10;put('o-'+cur[0],off);tick()};$('fit').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)setOff(off+ +b.dataset.n)});
 $('all').onclick=e=>{const p=e.target.closest('p');if(!p)return;const i=+p.dataset.i;if(fit){if(ok)setOff(yt.getCurrentTime()-L[i].t)}else go(i)};
-$('guide').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)player(b.dataset.cc,ok?yt.getCurrentTime():0)});
+
 
 /* 貼る */
 function openPaste(){const s=get('s-'+cur[0])||get('p-'+cur[0])||{en:'',ja:''},t=cur[5];$('p-t').textContent=cur[1];$('p-en').value=s.en;$('p-ja').value=s.ja;$('p-m').textContent='';
 for(const[k,l]of[['p-le','en'],['p-lj','ja']]){$(k).href=t?`https://www.ted.com/talks/${t}/transcript?language=${l}`:'https://www.youtube.com/watch?v='+cur[0]}$('p-how').hidden=!t;show('paste');scrollTo(0,0)}
-$('b-paste').onclick=$('g-paste').onclick=openPaste;$('p-x').onclick=()=>{show('watch');tick()};
+$('b-paste').onclick=openPaste;$('p-x').onclick=()=>{show('watch');tick()};
 for(const k of['p-en','p-ja'])$(k).oninput=()=>put('p-'+cur[0],{en:$('p-en').value,ja:$('p-ja').value});
 $('p-go').onclick=()=>{const en=$('p-en').value.trim(),ja=$('p-ja').value.trim();if(en.length<20||!lines(en,ja,600).length){$('p-m').textContent='英語の字幕を貼ってください。';scrollTo(0,0);return}
-if(!put('s-'+cur[0],{en,ja})){$('p-m').textContent='保存できませんでした。Safariのプライベートモードでは保存できないことがあります。';return}try{localStorage.removeItem('narabete-p-'+cur[0])}catch{}show('watch');build()};
+if(!put('s-'+cur[0],{en,ja})){$('p-m').textContent='保存できませんでした。Safariのプライベートモードでは保存できないことがあります。';return}try{localStorage.removeItem('narabete-p-'+cur[0])}catch{}show('watch');build();player()};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)location.hash='v-'+b.dataset.v});$('back').onclick=()=>location.hash='';
 $('add').onsubmit=e=>{e.preventDefault();const m=$('a-u').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(!m){$('a-m').textContent='YouTubeの動画のURLを入れてください。';return}
 if(!find(m[1]))put('mine',[...get('mine',[]),{v:m[1],t:$('a-t').value.trim()}]);$('add').reset();home();location.hash='v-'+m[1]};
-function route(){const v=location.hash.match(/^#v-([\w-]{11})$/)?.[1];if(v)open_(v);else{cur=null;L=[];yt?.destroy?.();yt=null;ok=false;home();show('home')}}
+function route(){const v=location.hash.match(/^#v-([\w-]{11})$/)?.[1];if(v)open_(v);else{cur=null;L=[];kill();home();show('home')}}
 addEventListener('hashchange',route);route();
 }
 </script></body></html>
